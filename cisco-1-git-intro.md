@@ -1174,4 +1174,1292 @@ ping 128.107.20.10
 ping 128.107.20.15
 ```
 
-The first ping may time out once. The rest should reply. If the ping to a switch fails, that switch doesn't have its
+The first ping may time out once. The rest should reply. If the ping to a switch fails, that switch doesn't have its VLAN 1 address yet (see Step 2).
+
+### 6. Check your score
+
+In the PT Activity window, click Check Results, then open the Assessment Items tab. Check Results looks at these items:
+
+| Device | Items checked |
+|---|---|
+| ASw-1 and ASw-2 | Banner MOTD, console line password, enable secret, host name, VLAN 1 IP address, VLAN 1 port status, VLAN 1 subnet mask, service password-encryption, startup config, VTY line password |
+| User-01 and User-02 | FastEthernet0 IP address and subnet mask |
+
+Fix everything that shows a red X, then check again. A score under 100% means at least one of these is wrong.
+
+### Mistakes to watch for
+
+These are the ones that cost points in this lab:
+
+- **Wrong subnet mask on the PCs.** Packet Tracer fills in 255.255.0.0 by itself. Change it to 255.255.255.0.
+- **A typo in the switch IP address.** The VLAN 1 address on ASw-1 has to be exactly 128.107.20.10. Check it with `show ip interface brief`.
+- **Wrong capital letters in R4Xe3.** Re-run the `password` command on the console and VTY lines to fix it.
+- **Not saving.** Run `copy running-config startup-config` on both switches after the last change.
+- **Using the CLI tab when the lab says to use a console connection.** Use the Terminal on the PC with the console cable.
+- **Skipping `no shutdown` or not waiting for the green lights.** VLAN 1 won't come up without them.
+- **Clicking Reset Activity.** This wipes everything you set up.
+
+---
+
+## Background: Module 3 (Protocols and Models)
+
+Modules 1 and 3 are the "why" behind the commands. This part explains the rules devices follow to talk to each other.
+
+### What is a protocol?
+
+A protocol is a set of rules for communicating. Two devices can only talk if they follow the same rules. A protocol sets things like:
+
+- How a message is formatted and wrapped
+- How big each piece of the message can be
+- When to send and how fast (timing)
+- How to deal with a reply that never comes
+- Whether the message goes to one device (unicast), a group (multicast), or everyone (broadcast)
+
+A group of protocols that work together is called a protocol suite. The one the internet uses is TCP/IP.
+
+### Common protocols
+
+| Layer | Protocol | What it does |
+|---|---|---|
+| Application | HTTP / HTTPS | Loads web pages (HTTPS is the encrypted version) |
+| Application | DNS | Turns a name like example.com into an IP address |
+| Application | DHCP | Gives devices an IP address automatically |
+| Application | SMTP, POP3, IMAP | Send and receive email |
+| Application | FTP, TFTP | Move files between devices |
+| Application | SSH, Telnet | Remote login |
+| Transport | TCP | Reliable delivery. It sets up a connection, checks that everything arrived, and puts it in order. |
+| Transport | UDP | Fast delivery with no checking. Good for video calls and games, where speed matters more than a few lost pieces. |
+| Internet | IPv4, IPv6 | Addresses devices and picks the path for packets |
+| Internet | ICMP | Sends error messages and tests (this is what ping uses) |
+| Internet | OSPF, EIGRP, BGP | Routing protocols that routers use to share paths |
+| Network Access | Ethernet | Rules for wired LANs |
+| Network Access | WLAN (Wi-Fi) | Rules for wireless LANs |
+| Network Access | ARP | Finds the MAC address that goes with an IP address |
+
+### Standards organizations
+
+Standards are open rules so that devices from different companies can work together.
+
+- **IETF** (Internet Engineering Task Force) writes the internet standards
+- **ICANN and IANA** handle domain names and IP addresses
+- **IEEE** (Institute of Electrical and Electronics Engineers) makes standards for Ethernet and Wi-Fi
+- **ISO** (International Organization for Standardization) made the OSI model
+- **EIA / TIA** make standards for cabling
+- **ITU-T** makes standards for telecom
+
+### Why we use layered models
+
+A model is a way to organize and explain how networking works. A layered model splits the job of networking into layers, and each layer has its own job. This helps in a few ways:
+
+- It helps people design protocols, because each protocol works at one layer and knows what the layers above and below it do.
+- It lets different companies make products that work together, as long as they follow the same layers.
+- A change in one layer does not break the others. For example, a new type of cable does not mean the web browser has to be rewritten.
+- It gives everyone the same words to talk about a problem, like "that is a layer 1 problem."
+
+There are two main models, the OSI model and the TCP/IP model. The OSI model is a reference model, which means it explains what each layer should do but not exactly how. The TCP/IP model is a protocol model, which means it matches how the TCP/IP protocols are really built and used on the internet.
+
+### The OSI model (7 layers)
+
+| Layer | Name | What it does | Examples | Data is called |
+|---|---|---|---|---|
+| 7 | Application | Has the protocols that let programs talk to each other. | HTTP, DNS, SMTP | Data |
+| 6 | Presentation | Puts the data in a common format so both sides understand it. It also handles compression and encryption. | Image and text formats, encryption | Data |
+| 5 | Session | Starts, manages, and ends the conversation between two devices. | Login sessions | Data |
+| 4 | Transport | Breaks data into pieces, sends them, and puts them back together for each conversation between end devices. | TCP, UDP | Segment |
+| 3 | Network | Moves the pieces between devices across different networks using IP addresses. | IP, ICMP | Packet |
+| 2 | Data Link | Moves frames between devices on the same link using MAC addresses. | Ethernet, Wi-Fi | Frame |
+| 1 | Physical | Sends the actual bits as electrical signals, light, or radio waves. | Cables, ports, wireless signals | Bits |
+
+Two tricks for remembering the layers:
+
+- Top to bottom (7 to 1): **A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing
+- Bottom to top (1 to 7): **P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way
+
+### The TCP/IP model (4 layers)
+
+| Layer | What it does | Protocol examples |
+|---|---|---|
+| Application | Gives the data to the user and handles encoding and the back-and-forth of the conversation. | HTTP, HTTPS, DNS, DHCP, SMTP, FTP |
+| Transport | Handles communication between devices across different networks. | TCP, UDP |
+| Internet | Finds the best path through the network. | IPv4, IPv6, ICMP |
+| Network Access | Controls the hardware and media that make up the network. | Ethernet, Wi-Fi, ARP |
+
+### Protocol stack picture (web server example)
+
+This shows a web server talking to a computer across the internet, and the layers a message goes through. It's the TCP/IP model from above with one real protocol picked for each layer.
+
+| Layer Name | Protocol Used |
+|---|---|
+| Application | Hypertext Transfer Protocol (HTTP) |
+| Transport | Transmission Control Protocol (TCP) |
+| Internet | Internet Protocol (IP) |
+| Network Access | Ethernet |
+
+Notes:
+
+- Each layer has its own protocol that does its own job.
+- HTTP is at the top (web pages), TCP is next, then IP, and Ethernet is at the bottom.
+- The Ethernet part at the bottom is the layer 2 stuff from Module 6 (MAC addresses and the Ethernet frame).
+- The IP part is where the IP addresses live. Module 5 explains how to read those.
+
+### OSI vs TCP/IP side by side
+
+| OSI model (7 layers) | TCP/IP model (4 layers) |
+|---|---|
+| 7. Application | Application |
+| 6. Presentation | Application |
+| 5. Session | Application |
+| 4. Transport | Transport |
+| 3. Network | Internet |
+| 2. Data Link | Network Access |
+| 1. Physical | Network Access |
+
+What they have in common:
+
+- Both are built in layers.
+- Both have an application layer, even though what it covers is different.
+- Both have comparable transport and network (internet) layers.
+- Both assume data is sent in packets that can take different paths.
+- A person who works with networks needs to know both.
+
+How they are different:
+
+- TCP/IP joins the OSI Application, Presentation, and Session layers into one Application layer.
+- TCP/IP joins the OSI Data Link and Physical layers into one Network Access layer.
+- TCP/IP has fewer layers, so it is simpler.
+- The internet was built on the TCP/IP protocols, so that model is the one with real-world use. The OSI model is mostly used as a guide to explain things and to troubleshoot.
+
+### Which layer do devices work at?
+
+| Device or part | Layer |
+|---|---|
+| Cables, ports, and hubs | 1 (Physical) |
+| NIC and switch | 2 (Data Link) |
+| Router | 3 (Network) |
+
+A switch moves frames using MAC addresses, which is layer 2. In this guide we also gave S1 an IP address, but that is only so you can manage it remotely. It does not make the switch route traffic between networks.
+
+### How data moves down the layers (web page example)
+
+Say PC1 opens a web page. On the way out, the data goes down through the TCP/IP layers:
+
+1. **Application:** the web browser makes an HTTP request.
+2. **Transport:** TCP breaks the data into segments. It adds sequence numbers and port numbers. The destination port is 80 for HTTP or 443 for HTTPS, and it tells the server which program should get the data.
+3. **Internet:** IP puts each segment in a packet and adds the source and destination IP addresses.
+4. **Network Access:** Ethernet puts the packet in a frame and adds the source and destination MAC addresses. Then the frame is sent out as bits.
+
+When the server gets the bits, it goes back up the layers in reverse order. Each layer takes off its own header until the web server gets the request. The Data encapsulation section below goes into this process in more detail.
+
+### Using the models to troubleshoot
+
+The layers give you a way to check a problem in order, usually from the bottom up. Here are examples from the lab in this guide:
+
+| Layer | Example problem | How you would check |
+|---|---|---|
+| 1 (Physical) | Cable unplugged or bad, port is down | Look at the cable and `show ip interface brief` |
+| 2 (Data Link) | Duplex mismatch between the switch and the PC | `show interfaces f0/1` |
+| 3 (Network) | Wrong IP address, mask, or default gateway | `ipconfig` on the PC and `ping` |
+| 4 to 7 (Transport to Application) | SSH is not set up right, or the wrong port or app settings | `show ip ssh` and `show running-config` |
+
+If the cable is unplugged, nothing above it will work. That is why you check layer 1 first.
+
+### Data encapsulation
+
+Before data is sent, it gets split into smaller pieces. This is called **segmentation**. Smaller pieces are faster, and they let many conversations share the same link at the same time. Each piece is numbered, which is called **sequencing**, so the other side can put them back in the right order.
+
+As each piece goes down the layers, each layer adds its own information (a header) around it. This is called **encapsulation**. The name for the data changes at each layer:
+
+| Layer | Name of the data (PDU) |
+|---|---|
+| Application | Data |
+| Transport | Segment |
+| Internet / Network | Packet |
+| Network Access / Data Link | Frame |
+| Physical | Bits |
+
+When the data gets to the other device, it goes back up the layers and each layer takes off its own header. This is called **de-encapsulation**.
+
+### IP addresses vs MAC addresses
+
+Every message has two kinds of addresses, and they do different jobs.
+
+| Address | Layer | What it does | Does it change along the way? |
+|---|---|---|---|
+| IP address (source and destination) | Network (3) | Says where the data started and where it is finally going | No, it stays the same the whole trip |
+| MAC address (source and destination) | Data Link (2) | Gets the data across one link, to the next device | Yes, it changes at every router |
+
+A MAC address is 48 bits long and is written as 12 hex digits, like `00-1A-2B-3C-4D-5E`. It is burned into the NIC.
+
+Two cases using the addressing table from the Overview:
+
+- **Same network:** PC1 (192.168.1.10) pings S1 (192.168.1.2). They are on the same network, so PC1 sends the frame straight to S1's MAC address.
+- **Different network:** if PC1 pings something outside 192.168.1.0/24, PC1 sends the frame to the default gateway's MAC address (192.168.1.1). The router then sends it on. The destination IP address stays the same, but the MAC addresses change at each step.
+
+This is why every device needs a default gateway set. Without it, a device cannot send anything outside its own network.
+
+**ARP (Address Resolution Protocol)** is how a device finds a MAC address when it only knows the IP address. It asks the whole network "who has this IP?" and the right device answers with its MAC address.
+
+### Key points to remember
+
+- The OSI model has 7 layers and the TCP/IP model has 4.
+- OSI is a reference model for explaining things. TCP/IP is the model the internet actually uses.
+- The data has a different name at each layer: data, segment, packet, frame, and bits.
+- Layer 3 uses IP addresses and layer 2 uses MAC addresses.
+- Ping uses ICMP, which works at the Internet (network) layer.
+
+---
+
+## Background: Module 4 (Physical Layer)
+
+This is layer 1 of the OSI model, which is the cables and signals that actually carry the bits. These are my notes from class.
+
+### Bandwidth
+
+Bandwidth is measured in bits per second. Each step up is 1,000 times bigger than the one before it.
+
+| Unit of Bandwidth | Abbreviation | Equals |
+|---|---|---|
+| Bits per second | bps | 1 bps = the basic unit of bandwidth |
+| Kilobits per second | Kbps | 1 Kbps = 1,000 bps |
+| Megabits per second | Mbps | 1 Mbps = 1,000,000 bps |
+| Gigabits per second | Gbps | 1 Gbps = 1,000,000,000 bps |
+| Terabits per second | Tbps | 1 Tbps = 1,000,000,000,000 bps |
+
+In Step 3, `speed 100` sets a port to 100 Mbps, which is 100,000,000 bps.
+
+### Cable types and standards
+
+| Cable Type | Standard | What it's used for |
+|---|---|---|
+| Ethernet Straight-through | Both ends T568A or both ends T568B | Connects a network host to a network device like a switch or hub |
+| Ethernet Crossover | One end T568A, the other end T568B | Connecting "like devices": host to host, switch to switch, router to router |
+| Rollover | Cisco proprietary | Connects a workstation serial port to a Cisco console port, using an adapter |
+
+How to remember it:
+
+- **Straight-through** = two different kinds of devices (like a PC to a switch), same standard on both ends.
+- **Crossover** = two like devices (switch to switch), different standard on each end.
+- **Rollover** = used to get into the console port on a Cisco device. This is the same job as the light blue Console cable in Packet Tracer.
+
+The T568A and T568B diagram: it shows the 8 pins in each connector with the wire colors. Both layouts use the same four pairs, but Pair 2 and Pair 3 trade places between T568A and T568B. That swap is why a crossover cable (A on one end, B on the other) works for like devices.
+
+### Fiber-optic vs UTP cabling
+
+| Implementation Issue | UTP Cabling | Fiber-Optic Cabling |
+|---|---|---|
+| Bandwidth supported | 10 Mb/s - 10 Gb/s | 10 Mb/s - 100 Gb/s |
+| Distance | 1 - 100 meters | 1 - 100,000 meters |
+| Immunity to EMI and RFI | Low | High (completely immune) |
+| Immunity to electrical hazards | Low | High (completely immune) |
+| Media and connector costs | Lowest | Highest |
+| Installation skills required | Lowest | Highest |
+| Safety precautions | Lowest | Highest |
+
+Notes:
+
+- Fiber goes way farther and is faster, and it isn't bothered by EMI/RFI or electrical hazards.
+- The trade-off is that fiber costs the most, takes the most skill to install, and needs the most safety precautions.
+- UTP is cheap and easy but only goes up to 100 meters.
+
+---
+
+## Background: Module 5 (Number Systems)
+
+### Why do I even need this?
+
+This is really important for understanding how network addressing works and how we split up networks. It comes back for the rest of the course, so it's worth getting down now.
+
+### The basics (super simple)
+
+- **Binary** = only ones and zeros. This is the basic level computers work at. Everything gets turned into a 1 or a 0 so the computer can understand and process it.
+- **Decimal** = normal numbers, 0 through 9. This is what we use every day.
+
+So the big question is: how do ones and zeros show a number like 192? That's what this whole section is about.
+
+### Where this shows up: IP addresses
+
+An IP address is made of 4 octets and is written in dotted decimal notation.
+
+`192.168.1.10`
+
+- Each number between the dots is one octet.
+- So there are 4 octets in an IP address.
+- Each octet is 8 bits. A bit is one 1 or one 0.
+- Computers see each octet as 8 ones and zeros, but we see it as a normal number.
+- 4 octets times 8 bits each = 32 bits, which is why Step 2 says IPv4 addresses are 32 bits long.
+
+So 192 in an IP address is really 8 bits in binary. We need to be able to go back and forth between the two.
+
+### THE CHART (this is the most important part)
+
+Every octet has 8 bit spots. Each spot has a positional value. Start from the right with 1, then keep doubling:
+
+```
+Position:    8th    7th    6th    5th    4th    3rd    2nd    1st
+Value:       128     64     32     16      8      4      2      1
+```
+
+How the doubling works:
+
+- 1 + 1 = 2
+- 2 + 2 = 4
+- 4 + 4 = 8
+- 8 + 8 = 16
+- 16 + 16 = 32
+- 32 + 32 = 64
+- 64 + 64 = 128
+
+Memorize this row: **128 64 32 16 8 4 2 1**. Write it at the top of every problem. Everything in this module uses it.
+
+Think of each spot like a light switch:
+
+- 1 = ON (we use that number)
+- 0 = OFF (we skip that number)
+
+The final number is all the "ON" values added together.
+
+If every switch is ON, it's 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255. If every switch is OFF it's 0. So one octet can be anything from 0 to 255.
+
+### Binary to decimal (binary → regular number)
+
+The rule: go left to right. Anywhere there's a 1, add that spot's value. Anywhere there's a 0, add nothing.
+
+Steps:
+
+1. Write the chart on top: 128 64 32 16 8 4 2 1
+2. Write the binary number under it, one digit per spot.
+3. Circle the spots that have a 1.
+4. Add up the values of only those spots.
+
+**Example 1: 11000000**
+
+| 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- 128 spot is a 1, so we use it. Running total: 128
+- 64 spot is a 1, so we add 64. 128 + 64 = 192
+- The rest are 0s, so we add nothing (no 32, 16, 8, 4, 2, or 1)
+
+Answer: 11000000 = **192**
+
+**Example 2: 10101000**
+
+| 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|
+| 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
+
+- 128 spot is a 1. Total: 128
+- 64 spot is a 0. Skip it.
+- 32 spot is a 1. 128 + 32 = 160
+- 16 spot is a 0. Skip it.
+- 8 spot is a 1. 160 + 8 = 168
+- 4, 2, 1 are all 0. Skip them.
+
+Answer: 10101000 = **168**
+
+Notice that 192 and 168 are the first two parts of 192.168.1.10. That's an actual IP address we use in class.
+
+### Decimal to binary (regular number → binary)
+
+The rule: go left to right through the chart. At each spot ask: "Can I subtract this value from my number?"
+
+- **Yes** → write a 1 and keep the leftover number.
+- **No** (the number is too big, it would go negative) → write a 0 and keep the same number.
+
+Keep going until the leftover hits 0. Any spots after that are all 0s.
+
+Steps:
+
+1. Write the chart: 128 64 32 16 8 4 2 1
+2. Start with your decimal number.
+3. At each spot, ask if you can subtract it. Write 1 or 0.
+4. Use the leftover number for the next spot.
+5. When you get to 0, fill the rest with 0s.
+
+**Example 1: 136**
+
+| Spot | Can I subtract it? | Leftover | Bit |
+|---|---|---|---|
+| 128 | Yes (136 - 128) | 8 | 1 |
+| 64 | No (8 is too small) | 8 | 0 |
+| 32 | No | 8 | 0 |
+| 16 | No | 8 | 0 |
+| 8 | Yes (8 - 8) | 0 | 1 |
+| 4 | Leftover is 0 | 0 | 0 |
+| 2 | Leftover is 0 | 0 | 0 |
+| 1 | Leftover is 0 | 0 | 0 |
+
+Answer: 136 = **10001000**
+
+**Example 2: 227**
+
+| Spot | Can I subtract it? | Leftover | Bit |
+|---|---|---|---|
+| 128 | Yes (227 - 128) | 99 | 1 |
+| 64 | Yes (99 - 64) | 35 | 1 |
+| 32 | Yes (35 - 32) | 3 | 1 |
+| 16 | No (3 is too small) | 3 | 0 |
+| 8 | No | 3 | 0 |
+| 4 | No | 3 | 0 |
+| 2 | Yes (3 - 2) | 1 | 1 |
+| 1 | Yes (1 - 1) | 0 | 1 |
+
+Answer: 227 = **11100011**
+
+**Common mistake:** putting a 1 when the number is too small. If the leftover is smaller than the spot's value, it HAS to be a 0. Always check the leftover first.
+
+### Check your own work
+
+Turn your answer back into a decimal. If you get your starting number, it's right.
+
+- 10001000 → 128 + 8 = 136 ✔
+- 11100011 → 128 + 64 + 32 + 2 + 1 = 227 ✔
+
+### Doing a whole IP address
+
+You do the same thing on each octet, one at a time. Using 192.168.1.10:
+
+| Octet | Binary |
+|---|---|
+| 192 | 11000000 |
+| 168 | 10101000 |
+| 1 | 00000001 |
+| 10 | 00001010 |
+
+So 192.168.1.10 in binary is `11000000.10101000.00000001.00001010`.
+
+(For 1 and 10 I used the same subtract steps. For 10: 128, 64, 32, and 16 are too big, so 0. 8 fits, leftover 2. 4 is too big, so 0. 2 fits, leftover 0. 1 gets a 0.)
+
+### Subnet masks use this too
+
+The subnet mask 255.255.255.0 from the addressing tables is also 4 octets. An octet with all the switches ON is 255, and all OFF is 0:
+
+| Octet | Binary |
+|---|---|
+| 255 | 11111111 |
+| 255 | 11111111 |
+| 255 | 11111111 |
+| 0 | 00000000 |
+
+So 255.255.255.0 is `11111111.11111111.11111111.00000000`.
+
+### Cheat sheet
+
+| I have... | I want... | Do this |
+|---|---|---|
+| Binary | Decimal | Add up the chart values wherever there's a 1 |
+| Decimal | Binary | Go through the chart, subtract when you can (1), skip when you can't (0) |
+
+Chart to copy on every problem:
+
+```
+128  64  32  16  8  4  2  1
+```
+
+### Practice (try before looking at the answers)
+
+Binary to decimal:
+
+- 11110000
+- 00001111
+- 10000000
+
+Decimal to binary:
+
+- 200
+- 10
+- 1
+
+<details>
+<summary>Answers</summary>
+
+- 11110000 = 128 + 64 + 32 + 16 = 240
+- 00001111 = 8 + 4 + 2 + 1 = 15
+- 10000000 = 128
+- 200 = 11001000 (128 + 64 + 8 = 200)
+- 10 = 00001010 (8 + 2 = 10)
+- 1 = 00000001
+
+</details>
+
+---
+
+## Background: Module 6 (Data Link Layer)
+
+### What the data link layer does
+
+- It's layer 2 of the OSI model. It sits right above the physical layer (Module 4).
+- It prepares the network data for the physical network.
+- It translates between the physical network media and the rest of the OSI stack.
+
+**Does the network layer know what physical medium the packet travels on?**
+
+No. The data link layer sits between the network layer and the physical layer. It gets the data ready for the physical network and translates between the physical media and the rest of the OSI stack. Because of that, the network layer only has to worry about things like IP addresses. It never has to deal with how the signal actually gets sent.
+
+### Two sublayers
+
+| Sublayer | What it does |
+|---|---|
+| LLC (Logical Link Control) | Does some protocol stuff. It's the go-between for the network layer (where protocols like IP are) and the physical layer |
+| MAC (Media Access Control) | Where the MAC address is |
+
+### Layer 2 vs layer 3 addressing
+
+- Layer 2: source MAC address and destination MAC address
+- Layer 3: source IP address and destination IP address
+
+Local vs global significance (from Cisco section 6.3.3):
+
+- **MAC address = local significance.** It only matters on the network the frame is on right now. It gets a frame from one device to the next device on the same network, and it changes as the frame moves to a new network.
+- **IP address = global significance.** It stays the same the whole trip, so it tells the network where the data came from and where it's going, even across different networks.
+
+### Physical vs logical topology
+
+- **Physical topology** = how things are set up in real life. Which room, which rack, which shelf.
+- **Logical topology** = how the network looks. Which network a device is in (like 192.168.10.0), what's on that network, and which switch ports devices connect to. Devices don't have to be in the same room.
+
+### WAN topologies
+
+**Point to point**
+
+- One connection goes from one point to another point.
+- It's easy and straightforward, and you see it a lot between routers.
+- It can also go through a network in the middle, usually the cloud. You don't know what's in the middle and can't control it, so you just treat it as going from one point to the other.
+
+**Hub and spoke**
+
+- There is one hub in the middle, like a router or switch.
+- Spokes come off the hub and connect to the other devices.
+- It looks kind of like a wheel.
+
+**Mesh**
+
+- There are lots of different ways to get from one place to another.
+- If one router goes out of service, you can still get to the others another way.
+- It's a great way to have a redundant network, but it's very costly, so you usually won't see this level of it.
+- It's getting popular with wireless.
+
+### Physical topologies
+
+- **Star:** one switch in the middle connecting all the devices. You see this a lot in LANs in businesses.
+- **Extended star:** a couple of central switches connected together (between buildings or floors), and each end is a star.
+- **Bus:** devices connect to a loop. If one connection stops working, the whole network goes down because it needs the full loop. You won't see this anymore.
+- **Ring:** similar to bus, but everything connects into a central connection that goes around again, with no central device like a star. You won't see this one very often either.
+
+### Half duplex vs full duplex
+
+| | Half duplex | Full duplex |
+|---|---|---|
+| Direction | One way at a time (send or receive) | Both ways at the same time |
+| Used by | Hubs | Switches we use nowadays |
+| Collisions | Yes, if both sides send at the same time | No collisions |
+| Efficiency | Inefficient, because of waiting | More efficient, data moves a little faster |
+
+Remember: half duplex = one way traffic, full duplex = two way traffic. This is the duplex setting from Step 3.
+
+### Why hubs are bad
+
+- A hub just takes a packet in, duplicates it, and sends it out every connection.
+- It doesn't matter if it knows where the destination is.
+- Example: PC 3 sends to PC 2, and the hub also sends it out to PC 1 and everything else connected. That's a lot of extra packets on the network that aren't needed.
+- Hubs are also half duplex, so they get collisions.
+- A switch knows where PC 2 is, so it sends the data just to PC 2.
+
+### CSMA/CD vs CSMA/CA
+
+| | CSMA/CD (collision detection) | CSMA/CA (collision avoidance) |
+|---|---|---|
+| Network type | Wired (like the hub example) | Wireless |
+| Comparison | Like merging onto the highway | Like a four way stop sign |
+| How it works | A device waits until it doesn't hear anything on the network, then it sends | Devices see in the wireless frame that the channel will be unavailable for a set time, so they wait |
+| Main idea | Wait for a break in the traffic | Whoever got there first goes, then everyone waits a set amount of time before sending |
+
+Fun fact: CSMA/CA is one reason Wi-Fi isn't always the speediest. The wait is tiny, but it still delays things.
+
+### Ethernet frame fields
+
+The frame has a header, the data in the middle, and a trailer.
+
+| Field | What it does | Where it is |
+|---|---|---|
+| Frame start | Says this is going to be a frame. It's the beginning | Header |
+| Address | The MAC address, source and destination | Header |
+| Type | The type of frame it is, depending on what protocol is being used | Header |
+| Control | Identifies the flow control, such as quality of service. Makes sure things work correctly for VoIP and stuff like that | Header |
+| Data | The frame payload. Whatever we're trying to send across the network | Middle |
+| Error detection | Makes a CRC (cyclic redundancy check) | Trailer |
+| Frame stop | Comes at the end of the frame | Trailer |
+
+### How error detection works (CRC)
+
+- A math equation is run on the data and it gives a number. This is called a CRC, or cyclic redundancy check.
+- That number is put in the trailer of the frame.
+- When the frame gets to its destination, the same math is run on the data again.
+- Then it checks if that result matches the number in the trailer.
+- If it doesn't match, a message can be sent back to the source saying the frame was corrupted and asking it to send it again, depending on the protocol being used.
+
+---
+
+## Background: Module 7 (Ethernet Switching)
+
+This is layer 2 again, but now it's about Ethernet itself and how a switch decides where to send each frame. S1 in this guide does all of this on its own, without any commands from us.
+
+### Ethernet frame (in more detail)
+
+Module 6 listed the parts of a frame. This is the same frame, but with the real field names and sizes.
+
+| Field | Size | What it does |
+|---|---|---|
+| Preamble | 7 bytes | A pattern of ones and zeros that lets the receiving device get in sync with the sender |
+| Start Frame Delimiter (SFD) | 1 byte | Says the preamble is over and the real frame starts next |
+| Destination MAC address | 6 bytes | The MAC address the frame is going to |
+| Source MAC address | 6 bytes | The MAC address the frame came from |
+| Type / Length | 2 bytes | Says what protocol is inside the data (like IPv4 or IPv6) |
+| Data | 46 to 1500 bytes | The packet from layer 3 |
+| Frame Check Sequence (FCS) | 4 bytes | The CRC from Module 6, used to check for errors |
+
+- The smallest a frame can be is **64 bytes** and the biggest is **1518 bytes** (the preamble and SFD are not counted).
+- A frame smaller than 64 bytes is called a runt frame, and a frame bigger than the max is called a giant. The receiving device drops both.
+
+### MAC addresses
+
+- A MAC address is 48 bits (12 hex digits), burned into the NIC.
+- The first half (24 bits, 6 hex digits) is the **OUI**, which says which company made the NIC. The second half is a number that company gave that NIC, so no two are the same.
+- It can be written a few ways, and they all mean the same thing:
+
+| Style | Example |
+|---|---|
+| Dashes | `00-60-2F-3A-07-BC` |
+| Colons | `00:60:2F:3A:07:BC` |
+| Dots (Cisco style) | `0060.2f3a.07bc` |
+
+There are three kinds of destination MAC addresses:
+
+| Type | What it means | Example |
+|---|---|---|
+| Unicast | Goes to one device | `00-60-2F-3A-07-BC` |
+| Broadcast | Goes to every device on the local network | `FF-FF-FF-FF-FF-FF` |
+| Multicast | Goes to a group of devices | Starts with `01-00-5E` (IPv4) or `33-33` (IPv6) |
+
+### The switch MAC address table
+
+A switch keeps a table (also called the CAM table) that lists which MAC address is on which port. It builds the table by itself by watching the frames that come in. No commands needed.
+
+**Learn (looks at the source MAC):**
+
+1. A frame comes in on a port.
+2. The switch looks at the source MAC address.
+3. If the MAC is not in the table, it adds the MAC and the port number. If it is already there, it just resets the timer for that entry (the default is 5 minutes).
+
+**Forward (looks at the destination MAC):**
+
+1. The switch looks at the destination MAC address.
+2. If the MAC is in the table, the switch sends the frame out **only that port**.
+3. If the MAC is not in the table (an unknown unicast), the switch **floods** the frame out every port except the one it came in on.
+4. Broadcasts also get flooded out every port except the one they came in on.
+
+Example: PC1 sends a frame to PC2, but the switch has never seen PC2. The switch learns PC1's MAC and port from the source address, then floods the frame because it doesn't know where PC2 is. When PC2 answers, the switch learns PC2's MAC and port. From then on, frames between them go straight to the right port.
+
+Commands to look at it:
+
+```
+S1# show mac address-table
+S1# clear mac address-table dynamic
+```
+
+`show mac address-table` shows each MAC address, the VLAN, the type (dynamic or static), and the port. `clear mac address-table dynamic` wipes the learned entries so the switch has to learn again. In some Packet Tracer versions the command is written `show mac-address-table` with a dash, so try that one if the first doesn't work.
+
+### Frame forwarding methods
+
+| Method | How it works | Good and bad |
+|---|---|---|
+| Store-and-forward | The switch gets the whole frame first and checks the FCS for errors. If it's good, it forwards it. If it's bad, it drops it. | Catches bad frames, so they don't get passed on. A little slower. Cisco uses this by default. |
+| Cut-through | The switch starts sending the frame out as soon as it reads the destination MAC, before the rest of the frame has arrived. | Very fast, but it can pass along bad frames because it didn't check the FCS. |
+
+Cut-through has two flavors. **Fast-forward** sends it right after reading the destination MAC. **Fragment-free** waits for the first 64 bytes so it can drop runt frames from collisions, then sends it.
+
+Store-and-forward also does buffering, which means it holds frames in memory for a moment. That lets a switch connect ports with different speeds (like 100 Mbps to 1 Gbps) and helps when two ports send to the same port at the same time.
+
+### Collision domains and broadcast domains
+
+| Term | What it means |
+|---|---|
+| Collision domain | The group of devices whose frames can crash into each other. On a hub, every device is in one big collision domain. Every port on a switch is its own collision domain, and full duplex gets rid of collisions completely. |
+| Broadcast domain | The group of devices that all get a broadcast sent by any one of them. A switch passes broadcasts to every port in the same VLAN, so one VLAN is one broadcast domain. A router stops broadcasts, so each router interface is its own broadcast domain. |
+
+This is one of the big reasons a switch is better than a hub, and why a router is needed to connect different networks (Module 10).
+
+### Key points to remember
+
+- A frame is 64 to 1518 bytes, with a 6 byte destination MAC, a 6 byte source MAC, and a 4 byte FCS.
+- A switch learns MAC addresses from the **source** of incoming frames and forwards using the **destination**.
+- Unknown unicast and broadcast frames get flooded out every port except the one they came in on.
+- Store-and-forward checks for errors. Cut-through is faster but doesn't.
+- Every switch port is its own collision domain. Every router interface is its own broadcast domain.
+
+---
+
+## Background: Module 8 (Network Layer)
+
+This is layer 3 of the OSI model. It's where IP addresses and routers live. It explains how a packet gets from one network to a different network, which is the part a switch cannot do.
+
+### What the network layer does
+
+The network layer has four main jobs:
+
+1. **Addressing** the devices with an IP address.
+2. **Encapsulation**, which means putting the data from the transport layer inside a packet with an IP header.
+3. **Routing**, which means sending the packet toward another network.
+4. **De-encapsulation**, which means taking the header off when the packet gets to the destination.
+
+### IP characteristics
+
+| Characteristic | What it means |
+|---|---|
+| Connectionless | IP doesn't set up a connection before sending. It just sends the packet. |
+| Best effort | IP tries its best to deliver, but it doesn't promise. It doesn't resend lost packets. TCP does that job at layer 4. |
+| Media independent | IP doesn't care what cable or wireless is carrying the packet. It works on Ethernet, fiber, Wi-Fi, and so on. (This matches what Module 6 said about the network layer not knowing the media.) |
+
+### IPv4 packet header
+
+Every IPv4 packet has a header with these fields. You don't need to memorize all of them, but know the important ones.
+
+| Field | What it does |
+|---|---|
+| Version | Says it's IPv4 (the number 4) |
+| Header length | How long the header is |
+| Differentiated Services | Marks how important the packet is (used for QoS) |
+| Total length | The size of the whole packet |
+| Identification, Flags, Fragment offset | Used if a packet has to be broken into smaller pieces |
+| Time to Live (TTL) | A number that goes down by 1 at every router. At 0 the packet is dropped. This stops packets from going around forever. |
+| Protocol | Says what is inside (6 = TCP, 17 = UDP, 1 = ICMP) |
+| Header checksum | Checks the header for errors |
+| Source IPv4 address | Where the packet came from |
+| Destination IPv4 address | Where the packet is going |
+
+### IPv6 packet header
+
+IPv6 has a simpler header with a fixed size of 40 bytes. The addresses are 128 bits.
+
+| Field | What it does |
+|---|---|
+| Version | Says it's IPv6 (the number 6) |
+| Traffic class | Marks how important the packet is (like Differentiated Services in IPv4) |
+| Flow label | Tells routers that packets in the same flow should be handled the same way |
+| Payload length | The size of the data after the header |
+| Next header | Says what is inside (like the Protocol field in IPv4) |
+| Hop limit | Goes down by 1 at every router, like TTL |
+| Source IPv6 address | Where the packet came from |
+| Destination IPv6 address | Where the packet is going |
+
+### How a host decides where to send a packet
+
+Before a PC sends a packet, it checks the destination IP address and decides one of three things:
+
+| Destination | What the host does |
+|---|---|
+| Itself (like 127.0.0.1) | Keeps it inside the PC. This is the loopback address, and it's what `ping 127.0.0.1` tests. |
+| A device on the same network | Sends it straight to that device. |
+| A device on a different network | Sends it to the **default gateway** (the router), and the router takes it from there. |
+
+The PC knows if a destination is on its own network by comparing the destination address to its own address using the subnet mask (this is why Module 5 matters). If the destination is not on its network, the packet goes to the default gateway. If there's no default gateway set, the packet can't leave the network.
+
+### What a router does
+
+A router connects different networks and sends packets between them. When a packet comes in, the router:
+
+1. Takes the layer 2 frame header off (de-encapsulates it).
+2. Looks at the **destination IP address** in the packet.
+3. Looks that address up in its **routing table** to find the best path.
+4. Puts the packet in a new frame for the next link, with new MAC addresses.
+5. Sends it out the right interface.
+
+This is why the MAC addresses change at every router, but the IP addresses stay the same (Module 3).
+
+### Router parts
+
+| Part | What it holds |
+|---|---|
+| CPU | Runs the operating system and does the work |
+| RAM | Holds the running-config, the routing table, and the ARP table. It is lost when the router restarts. |
+| ROM | Holds the starting program (bootstrap) and a small backup copy of IOS |
+| NVRAM | Holds the startup-config. It stays with no power. |
+| Flash | Holds the IOS files. It stays with no power. |
+
+When a router starts up, it runs a self-test, loads the bootstrap, loads IOS from flash into RAM, and then loads the startup-config from NVRAM into RAM as the running-config. If there is no startup-config, it starts with a blank setup.
+
+### The routing table
+
+The routing table is a list the router uses to decide where to send each packet. Every entry says "to reach this network, send the packet out this interface (or to this next router)." It's kept in RAM, and you can look at it with:
+
+```
+R1# show ip route
+```
+
+There are three kinds of routes:
+
+| Kind | What it is |
+|---|---|
+| Directly connected | The router has an interface on that network. These get added by themselves once an interface has an IP address and is turned on. |
+| Remote | A network that is behind another router. These are learned by a person typing them in (static) or by routing protocols like OSPF (dynamic). |
+| Default route | A "catch-all" that says where to send anything that doesn't match another entry. Usually it points toward the internet. |
+
+Route codes in `show ip route`:
+
+| Code | Meaning |
+|---|---|
+| C | Directly connected network |
+| L | The router's own interface address (shows as a /32) |
+| S | Static route (typed in by hand) |
+| S* | A static default route |
+| O | Learned from OSPF |
+| R | Learned from RIP |
+| D | Learned from EIGRP |
+
+Example output (Module 10 has the lab that makes this):
+
+```
+R1# show ip route
+Gateway of last resort is not set
+
+      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.10.0/24 is directly connected, GigabitEthernet0/0/0
+L        192.168.10.1/32 is directly connected, GigabitEthernet0/0/0
+      192.168.11.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.11.0/24 is directly connected, GigabitEthernet0/0/1
+L        192.168.11.1/32 is directly connected, GigabitEthernet0/0/1
+```
+
+**What the router does with a packet:** it looks for the entry that matches the most bits of the destination address (called the longest match). If it finds one, it sends the packet out that interface or to that next-hop router. If nothing matches and there's a default route, it uses the default route. If nothing matches and there's no default route, it drops the packet.
+
+### Static vs dynamic routing
+
+| | Static routes | Dynamic routing |
+|---|---|---|
+| How it's made | A person types each route in | Routers share routes with each other using a routing protocol (OSPF, EIGRP, RIP, BGP) |
+| Good for | Small networks, or a single path out | Bigger networks that change |
+| Downside | Doesn't fix itself if a link goes down, and takes a lot of work in big networks | Uses some of the router's power and bandwidth |
+
+### Key points to remember
+
+- The network layer uses IP addresses and moves packets between networks.
+- IP is connectionless, best effort, and media independent.
+- TTL (IPv4) and Hop limit (IPv6) go down at every router so packets can't loop forever.
+- A host sends to its default gateway when the destination is on a different network.
+- A router uses its routing table to pick where to send each packet, and it drops the packet if there's no match and no default route.
+- Routing table codes: C is connected, L is local, S is static, O is OSPF.
+
+---
+
+## Background: Module 9 (Address Resolution)
+
+Module 3 said ARP finds a MAC address when you only know the IP address. This module goes through how that actually works, because a frame can't be sent without a destination MAC address.
+
+### Why we need both addresses
+
+A packet has IP addresses, but to get across a link it has to be put in a frame, and a frame needs MAC addresses. So the device needs a way to turn an IP address into a MAC address.
+
+| Where the destination is | Which MAC address goes in the frame |
+|---|---|
+| Same network | The MAC address of the **destination device** |
+| Different network | The MAC address of the **default gateway** (the router's interface) |
+
+So when PC1 wants to reach something on another network, it needs the MAC address of its default gateway, and that's what it asks ARP to find.
+
+### ARP (Address Resolution Protocol) for IPv4
+
+ARP does two jobs:
+
+1. It finds the MAC address that goes with an IPv4 address.
+2. It keeps a table of what it learned, so it doesn't have to ask every time.
+
+**How an ARP request and reply work:**
+
+1. PC1 needs the MAC address for 192.168.1.11 but only knows the IP.
+2. PC1 sends an **ARP request** as a **broadcast** (destination MAC `FF-FF-FF-FF-FF-FF`). It basically asks the whole network, "Who has 192.168.1.11? Tell 192.168.1.10."
+3. Every device on the network gets it, but only the device with that IP address answers.
+4. PC2 sends an **ARP reply** straight back to PC1 (a unicast) with its MAC address.
+5. PC1 saves the answer in its **ARP table** and sends the frame.
+
+Devices also save the sender's info from an ARP request they hear, so PC2 learns PC1's MAC address too.
+
+### The ARP table
+
+The ARP table (also called the ARP cache) is kept in RAM. Entries are removed after a while if they're not used, so the device will ask again later.
+
+| Where | Command | What it shows |
+|---|---|---|
+| Windows PC (and Packet Tracer PC) | `arp -a` | The IP addresses and MAC addresses the PC has learned |
+| Cisco router or switch | `show ip arp` | The same thing on Cisco devices |
+| Windows PC | `arp -d` | Deletes the ARP table so it has to learn again |
+| Cisco router | `clear arp-cache` | Deletes the ARP table on the router |
+
+A good way to see ARP happen in the lab: run `arp -a` on a PC, ping another PC, and then run `arp -a` again. The new entry should show up. In Simulation mode (see Packet Tracer Basics) you can also watch the ARP broadcast go out first, before the ping.
+
+This is also why the first ping often times out once. The device has to do the ARP request first, and that takes a moment.
+
+### ARP problems
+
+- **Broadcasts:** every ARP request goes to every device on the network. A few don't matter, but a really big network with lots of them can slow things down. Splitting a network into smaller ones helps.
+- **ARP spoofing (poisoning):** a bad device answers an ARP request with its own MAC address, pretending to be someone else. That way the traffic goes to the bad device first. Switches can have security features to block this.
+
+### IPv6 neighbor discovery
+
+IPv6 doesn't use ARP. It uses **ICMPv6 Neighbor Discovery (ND)**, which does the same job. It uses two messages:
+
+| Message | What it does |
+|---|---|
+| Neighbor Solicitation (NS) | The same idea as an ARP request. A device asks, "Who has this IPv6 address?" |
+| Neighbor Advertisement (NA) | The same idea as an ARP reply. The device with that address answers with its MAC address. |
+
+One difference is that IPv6 doesn't use a broadcast for this. It uses a special multicast address, so only the devices that could have the address get the message instead of everyone.
+
+The command to see the table is `show ipv6 neighbors` on a Cisco device, or `netsh interface ipv6 show neighbors` on Windows.
+
+### Key points to remember
+
+- A frame needs a destination MAC address, and ARP is how a device gets it from an IPv4 address.
+- Same network: the frame goes to the destination's MAC. Different network: it goes to the default gateway's MAC.
+- An ARP request is a broadcast and an ARP reply is a unicast.
+- The ARP table is kept in RAM. See it with `arp -a` on a PC and `show ip arp` on a Cisco device.
+- IPv6 uses Neighbor Discovery (NS and NA messages) instead of ARP.
+
+---
+
+## Module 10 (Basic Router Configuration)
+
+This module is where we go from switches to routers. A router is set up in a lot of the same ways as a switch (name, passwords, banner, SSH, save), but a router also gets IP addresses on its interfaces and uses a routing table (Module 8) to connect different networks. This is the part where the commands in Modules 8 and 9 really get used.
+
+### My takeaway
+
+I think the most important thing from this module was learning how routers use routing tables to figure out where to send data. This helps me understand how different networks communicate with each other.
+
+### Example router lab
+
+This is a small lab with one router connecting two networks. Swap in the values from your own lab.
+
+```
+PC1 ---- S1 ---- R1 ---- S2 ---- PC2
+     LAN 1             LAN 2
+```
+
+| Device | Interface | IP address | Subnet mask | Default gateway |
+|---|---|---|---|---|
+| R1 | G0/0/0 | 192.168.10.1 | 255.255.255.0 | N/A |
+| R1 | G0/0/1 | 192.168.11.1 | 255.255.255.0 | N/A |
+| S1 | VLAN 1 | 192.168.10.2 | 255.255.255.0 | 192.168.10.1 |
+| S2 | VLAN 1 | 192.168.11.2 | 255.255.255.0 | 192.168.11.1 |
+| PC1 | NIC | 192.168.10.10 | 255.255.255.0 | 192.168.10.1 |
+| PC2 | NIC | 192.168.11.10 | 255.255.255.0 | 192.168.11.1 |
+
+Things to notice:
+
+- PC1 and PC2 are on **different networks** (192.168.10.0 and 192.168.11.0), so they can only talk to each other through the router.
+- The router's interface address is each network's **default gateway**. PC1's gateway is R1's G0/0/0 address, and PC2's gateway is R1's G0/0/1 address.
+- Router interface names depend on the model. An ISR 4331 uses names like G0/0/0, and an older 1941 uses G0/0 and G0/1. Use `show ip interface brief` to see the names on yours.
+
+### Router vs switch setup
+
+| Task | Switch | Router |
+|---|---|---|
+| Hostname, enable secret, line passwords, banner, `service password-encryption`, save | Same commands | Same commands |
+| Where the IP address goes | On the VLAN 1 SVI (just for managing it) | On **each interface** (it's how the router routes) |
+| Interfaces start out | Ports are on by default | Interfaces are **off** by default, so you need `no shutdown` |
+| Default gateway | `ip default-gateway` | Not needed. The router is the gateway. |
+| Prompt | `Switch>` | `Router>` |
+
+### Step 1: Basic router configuration
+
+Same idea as Step 1 for the switch. Name it, add passwords, add a banner.
+
+```
+Router> enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# no ip domain-lookup
+R1(config)# enable secret {add password}
+R1(config)# service password-encryption
+R1(config)# security passwords min-length 10
+R1(config)# line console 0
+R1(config-line)# password {password}
+R1(config-line)# login
+R1(config-line)# logging synchronous
+R1(config-line)# exit
+R1(config)# line vty 0 4
+R1(config-line)# password {password}
+R1(config-line)# login
+R1(config-line)# exit
+R1(config)# banner motd #Authorized access only!#
+```
+
+A router has fewer VTY lines than a switch in a lot of cases, so `line vty 0 4` is common. Use `line vty 0 15` if your lab says to cover all of them. Check with `show running-config` to see what your router has.
+
+### Step 2: Configure the interfaces
+
+This is the new part. Every router interface that connects to a network needs an IP address and has to be turned on.
+
+```
+R1(config)# interface g0/0/0
+R1(config-if)# description Link to LAN 1
+R1(config-if)# ip address 192.168.10.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# interface g0/0/1
+R1(config-if)# description Link to LAN 2
+R1(config-if)# ip address 192.168.11.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit
+```
+
+- `description` is just a label so you know what the interface connects to. It doesn't change how it works.
+- `ip address` gives the interface its IP address and mask. This is also the default gateway for the devices on that network.
+- `no shutdown` turns the interface on. **Router interfaces are off until you do this**, so this is the one people forget.
+
+After `no shutdown`, you may see a message like `%LINK-5-CHANGED: Interface GigabitEthernet0/0/0, changed state to up`. That's good. The interface only fully comes up when the cable is plugged in and the device on the other end is on.
+
+### Loopback interface
+
+A loopback is a fake interface that lives inside the router. It's always up and it doesn't need a cable. It's good for testing, and it's used a lot for things like routing protocols later.
+
+```
+R1(config)# interface loopback 0
+R1(config-if)# ip address 10.0.0.1 255.255.255.255
+R1(config-if)# exit
+```
+
+### IPv6 on a router (dual-stack)
+
+A router can run IPv4 and IPv6 on the same interface at the same time. That's called **dual-stack**.
+
+```
+R1(config)# ipv6 unicast-routing
+R1(config)# interface g0/0/0
+R1(config-if)# ipv6 address 2001:db8:acad:10::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+R1(config-if)# exit
+```
+
+- `ipv6 unicast-routing` turns on IPv6 routing. Without it the router will work as a host and won't route IPv6 packets.
+- `ipv6 address ... link-local` sets the link-local address by hand (`fe80::1`) so it's easy to remember. Link-local addresses only work on the local link.
+
+### Step 3: Verify the router
+
+| Command | What it shows |
+|---|---|
+| `show ip interface brief` | A short list of the interfaces, their IP addresses, and their status |
+| `show ip route` | The routing table (see Module 8) |
+| `show interfaces` | Detailed info about each interface, like speed, duplex, and errors |
+| `show ip interface` | Detailed IPv4 info about each interface |
+| `show ipv6 interface brief` | The same as `show ip interface brief` but for IPv6 |
+| `show ipv6 route` | The IPv6 routing table |
+| `show running-config` | The settings the router is using right now |
+| `show arp` / `show ip arp` | The ARP table (see Module 9) |
+| `show version` | The IOS version, how long the router has been on, and the hardware |
+
+What a good result looks like:
+
+```
+R1# show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0/0   192.168.10.1    YES manual up                    up
+GigabitEthernet0/0/1   192.168.11.1    YES manual up                    up
+Loopback0              10.0.0.1        YES manual up                    up
+```
+
+**What the Status and Protocol columns mean:**
+
+| Status | Protocol | What it means | Fix |
+|---|---|---|---|
+| up | up | Working | Nothing to fix |
+| up | down | Layer 2 problem, like a wrong encapsulation or the other end isn't working | Check the other device and the settings on both ends |
+| down | down | Layer 1 problem, like a bad cable, the wrong port, or the device on the other end is off | Check the cable and make sure the other device is on |
+| administratively down | down | The interface was shut down | Go into the interface and type `no shutdown` |
+
+After you set up the interfaces, `show ip route` should show a `C` line and an `L` line for each network the router is directly connected to (Module 8). If a network is missing from the table, that interface probably is not up or doesn't have an address yet.
+
+### Step 4: Set up the end devices and the switches
+
+The devices have to know which router interface to use as their gateway.
+
+- On each PC, set the IP address, subnet mask, and **default gateway** (the router's interface address on that network). In Packet Tracer: PC, then Desktop, then IP Configuration, then Static. Check the Subnet Mask box after typing the IP address, because Packet Tracer can fill in the wrong one.
+- On each switch, set the VLAN 1 address and the `ip default-gateway` (the router's interface address on that network). This is what lets you manage the switch from a different network.
+
+```
+S1(config)# interface vlan 1
+S1(config-if)# ip address 192.168.10.2 255.255.255.0
+S1(config-if)# no shutdown
+S1(config-if)# exit
+S1(config)# ip default-gateway 192.168.10.1
+```
+
+### Step 5: Test it
+
+Ping from the closest to the farthest, like in Step 5 of the switch part:
+
+1. From PC1, `ping 192.168.10.1` (its default gateway, the router). If this fails, the problem is between the PC and the router.
+2. From PC1, `ping 192.168.11.1` (the router's other interface). This checks that the router is routing.
+3. From PC1, `ping 192.168.11.10` (PC2 on the other network). If this works, the router is sending traffic between the two networks.
+
+The first ping often times out once because ARP has to find the MAC address of the gateway first (Module 9). The rest should reply. You can run `arp -a` on PC1 afterward and you should see the router's MAC address in the list.
+
+### Step 6: Secure remote access with SSH on the router
+
+Same as Step 4 for the switch. The router needs a hostname, a domain name, and an IP address first.
+
+```
+R1(config)# ip domain-name netacad.lab
+R1(config)# username admin secret {add password}
+R1(config)# crypto key generate rsa modulus 1024
+R1(config)# ip ssh version 2
+R1(config)# line vty 0 4
+R1(config-line)# transport input ssh
+R1(config-line)# login local
+R1(config-line)# exit
+```
+
+Test it from a PC with `ssh -l admin 192.168.10.1` (in Packet Tracer) and then use `show ip ssh` on the router to check.
+
+### Step 7: Save
+
+```
+R1# copy running-config startup-config
+```
+
+Same as the switch. The running-config is in RAM and goes away on a restart, and the startup-config is in NVRAM and stays. Don't forget to also save the Packet Tracer file with Ctrl+S.
+
+### In Packet Tracer: Module 10
+
+- Add a router from Network Devices, then Routers (the 4331 or the 1941 are common). Pick the one your lab says.
+- Use a **copper straight-through** cable from a switch to the router. If you plug a PC straight into the router, use a **copper cross-over** (a PC and a router are different kinds of devices that are "like" in the way they use their ports, so a crossover is used).
+- The router's interfaces are off at first, so the link lights will be **red** until you run `no shutdown` on the router's interface. The switch side will be amber for a bit, then green.
+- To configure it, click the router and use the CLI tab, or use a console cable and the PC's Terminal like with the switch.
+- When the router first starts, Packet Tracer may ask if you want to enter the initial configuration dialog. Type `no` and press Enter.
+- Click the fast-forward button if the lights take a while to turn green.
+- Run `show ip route` right after you turn the interfaces on, and look for the `C` and `L` lines.
+- Remember to run `copy run start` on the router and save the Packet Tracer file.
+
+### Router troubleshooting
+
+| Problem | Likely cause | Fix |
+|---|---|---|
+| Interface says "administratively down" | You didn't run `no shutdown` | Go into the interface and run `no shutdown` |
+| Interface is down/down | Bad cable, wrong port, or the other device is off | Check the cable and the device on the other end |
+| Network is missing from `show ip route` | The interface is down or has no IP address | Check `show ip interface brief` |
+| PC can't ping the router | The PC's IP, mask, or gateway is wrong | Check `ipconfig` on the PC against the addressing table |
+| PC can ping the router but not the other network | The other PC's gateway is wrong, or the other router interface is down | Check the gateway on both PCs and `show ip interface brief` on the router |
+| Can ping with an IP but the lab says the mask is wrong | Packet Tracer filled in the wrong mask on the PC | Fix the Subnet Mask box to match the table |
+| Settings gone after a restart | You didn't save | `copy running-config startup-config` |
+| SSH won't connect | Missing domain name, RSA keys, `transport input ssh`, or `login local` | Go back through Step 6 and check with `show running-config` |
+
+### Router setup checklist
+
+- [ ] Hostname set
+- [ ] Enable secret set (with `enable secret`, not `enable password`)
+- [ ] Console password and `login` set
+- [ ] VTY password and `login` set
+- [ ] `service password-encryption` turned on
+- [ ] MOTD banner set
+- [ ] Every interface has an IP address and mask, and `no shutdown` was run
+- [ ] `show ip interface brief` shows up/up on every interface
+- [ ] `show ip route` shows a `C` and `L` entry for each connected network
+- [ ] PCs and switches have the router's interface as their default gateway
+- [ ] Pings work between the two networks
+- [ ] Saved with `copy running-config startup-config`
+
+### Key points to remember
+
+- Router interfaces are off by default, so every one needs `no shutdown`.
+- The IP address on a router interface is the default gateway for devices on that network.
+- Use `show ip interface brief` to check status and `show ip route` to check the routing table.
+- The router uses the routing table to choose where to send each packet, and that's how different networks talk to each other.
+- Up/up is good. Down/down is usually a cable problem. Administratively down means you need `no shutdown`.
+
+---
+
+## Command cheat sheet
+
+| Command | What it does |
+|---|---|
+| `enable` | Goes from User EXEC to Privileged EXEC |
+| `configure terminal` | Goes into global config mode |
+| `exit` | Goes back one level |
+| `end` or Ctrl+Z | Jumps back to Privileged EXEC from any config mode |
+| `?` | Lists the commands or keywords you can use at that point |
+| `hostname name` | Names the device |
+| `no ip domain-lookup` | Stops the switch from looking up typos as hostnames |
+| `enable secret password` | Sets the encrypted Privileged EXEC password |
+| `service password-encryption` | Scrambles plain text passwords in the config |
+| `security passwords min-length 10` | Rejects passwords shorter than 10 characters |
+| `line console 0` | Goes into console line config |
+| `line vty 0 15` | Goes into the remote (VTY) line config |
+| `password password` | Sets the password on a line |
+| `login` | Makes a line ask for its password |
+| `logging synchronous` | Keeps system messages from cutting into what you type |
+| `banner motd #message#` | Sets the login warning message |
+| `interface vlan 1` | Goes into the switch virtual interface (SVI) |
+| `ip address address mask` | Sets an IPv4 address |
+| `no shutdown` | Turns an interface on (routers need this on every interface) |
+| `ip default-gateway address` | Sets the switch's default gateway |
+| `interface f0/1` | Goes into a port's interface config |
+| `interface g0/0/0` | Goes into a router interface (name depends on the model) |
+| `interface loopback 0` | Makes and goes into a loopback interface |
+| `description text` | Adds a label to an interface |
+| `duplex full` / `duplex auto` | Sets the duplex on a port |
+| `speed 100` / `speed auto` | Sets the speed on a port |
+| `mdix auto` | Lets a port work with straight-through or crossover cables |
+| `ip domain-name name` | Sets the domain name (needed for SSH) |
+| `username name secret password` | Makes a login account |
+| `crypto key generate rsa modulus 1024` | Makes the SSH encryption keys |
+| `ip ssh version 2` | Makes the device use SSH version 2 |
+| `transport input ssh` | Lets only SSH into the VTY lines |
+| `login local` | Makes the line use the username and password list |
+| `ipv6 unicast-routing` | Turns on IPv6 routing on a router |
+| `ipv6 address address/prefix` | Sets an IPv6 address on an interface |
+| `show running-config` | Shows the settings in use right now |
+| `show startup-config` | Shows the saved settings |
+| `show interfaces` | Shows detailed info for each interface |
+| `show ip interface brief` | Shows a short list of interfaces and their IP addresses |
+| `show ipv6 interface brief` | Same as above, for IPv6 |
+| `show ip route` | Shows the routing table |
+| `show ipv6 route` | Shows the IPv6 routing table |
+| `show mac address-table` | Shows the switch's MAC address table |
+| `clear mac address-table dynamic` | Wipes the learned MAC addresses on the switch |
+| `show ip arp` | Shows the ARP table on a Cisco device |
+| `clear arp-cache` | Deletes the ARP table on a router |
+| `show ipv6 neighbors` | Shows the IPv6 neighbor table |
+| `show ip ssh` | Shows if SSH is on and which version |
+| `show version` | Shows the IOS version and hardware info |
+| `copy running-config startup-config` (or `copy run start`) | Saves the configuration |
+| `erase startup-config` | Deletes the saved configuration |
+| `reload` | Restarts the switch or router |
+| `ping address` | Tests connectivity |
+| `ipconfig` / `ipconfig /all` | Shows the IP settings on a Windows PC |
+| `arp -a` | Shows the ARP table on a Windows PC |
+
+---
+
+## Packet Tracer cheat sheet
+
+| What you want to do | How to do it |
+|---|---|
+| Add a switch | Network Devices, then Switches, then drag a 2960 onto the workspace |
+| Add a router | Network Devices, then Routers, then drag a 4331 or 1941 onto the workspace |
+| Add a PC | End Devices, then drag a PC onto the workspace |
+| Connect two devices | Connections (lightning bolt), pick a cable, click the first device and a port, then the second device and a port |
+| Configure a switch with a console connection | Console cable from the PC RS 232 port to the switch Console port, then PC Desktop, then Terminal, then OK |
+| Configure a switch or router without a cable | Click the device, then the CLI tab |
+| Turn a router interface on | `interface g0/0/0`, then `no shutdown` |
+| Set a PC's IP address | PC, then Desktop, then IP Configuration, then Static |
+| Check the subnet mask | Look at the Subnet Mask box after typing the IP, because Packet Tracer fills it in |
+| See a PC's address settings | PC Desktop, then Command Prompt, then `ipconfig` |
+| See a PC's ARP table | PC Desktop, then Command Prompt, then `arp -a` |
+| Ping | PC Desktop, then Command Prompt, then `ping address` |
+| Log into a switch or router with SSH | PC Command Prompt, then `ssh -l username address` |
+| Make links turn green faster | Click the fast-forward button next to the Time clock |
+| Watch packets move (and ARP happen) | Click Simulation, use Add Simple PDU, then Capture / Forward |
+| Go back to normal | Click Realtime |
+| Check an activity | PT Activity window, then Check Results, then the Assessment Items tab |
+| Save the switch or router config | `copy run start` on each device |
+| Save the Packet Tracer file | Ctrl+S |
